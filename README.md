@@ -6,8 +6,8 @@ transcripts with speaker names, and review the to-dos REME found. You sign in to
 
 ## Connect in the app
 
-1. Open **Plugins → Discover** in magpie, search for **REME** and click **Install**. If it is not listed yet,
-   enter `@kargnas/tools-reme` in the **Have one in mind?** field and click **Install**.
+1. Open **Plugins → Discover** in magpie. REME is under **Unofficial**; click **Install**. You can also
+   enter `github:kargnas/reme-magpie-plugin` in the **Have one in mind?** field and click **Install**.
 2. Open **Plugins → Installed → REME → Sign in**. Your browser opens REME's consent screen.
 3. Sign in to REME and choose what agents may do:
    - **Read only**: search, list and read recordings, transcripts, to-dos, projects and fact-checks.
@@ -25,7 +25,7 @@ You can change the access or disconnect magpie later in REME under **Settings �
 ## Connect from a terminal
 
 ```sh
-magpie plugin add @kargnas/tools-reme
+magpie plugin add github:kargnas/reme-magpie-plugin
 magpie plugin login reme
 magpie tools | grep reme_          # the tools agents see
 magpie tool reme_list_recordings   # one call through the running magpie
@@ -69,7 +69,8 @@ npm run sync-tools [url]      # rewrite tools.json from REME's tools/list
 ```
 
 `sync-tools` signs in through your browser; choose **Read and write** so REME lists every tool. Run it
-when REME adds, removes or renames an MCP tool, and publish a new version.
+when REME adds, removes or renames an MCP tool, raise the version in `package.json`, and push to `main`.
+magpie offers the new commit as an update.
 
 Try the plugin in a sandbox, so your own magpie and its sign-ins are left alone:
 

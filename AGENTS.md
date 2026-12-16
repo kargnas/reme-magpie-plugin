@@ -11,6 +11,9 @@ sign-in and the development commands.
   `client.auth.lock` and save the result with `client.auth.set` before the lock is let go.
 - The package name `@kargnas/tools-reme` makes magpie name the tools `reme_<tool>`. Renaming the package
   renames every tool agents were given.
+- Users install from GitHub (`github:kargnas/reme-magpie-plugin`). The package is not on npm, so every
+  commit on `main` ships: magpie offers it as an update, and installs it by itself where Automatic updates
+  is on. The `magpie-plugin` topic lists the repository under Discover → Unofficial.
 - `index.mjs` exports only the plugin function: magpie runs every function the entry exports as a plugin.
 - REME's `/api/mcp` takes MCP 2026-07-28 requests: protocol `_meta` in the body, mirrored in
   `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name`. Keep `src/mcp.mjs` in step with REME's

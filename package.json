@@ -29,9 +29,6 @@
   },
   "homepage": "https://github.com/kargnas/reme-magpie-plugin#readme",
   "bugs": "https://github.com/kargnas/reme-magpie-plugin/issues",
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "test": "node --test",
     "sync-tools": "node scripts/sync-tools.mjs"
