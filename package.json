@@ -1,0 +1,52 @@
+{
+  "name": "@kargnas/tools-reme",
+  "version": "0.1.0",
+  "description": "REME meeting recordings, summaries, transcripts and to-dos as tools for every agent in magpie",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "src",
+    "tools.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "magpie-tools",
+    "opencode",
+    "opencode-plugin",
+    "mcp",
+    "reme",
+    "meetings",
+    "transcripts"
+  ],
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kargnas/reme-magpie-plugin.git"
+  },
+  "homepage": "https://github.com/kargnas/reme-magpie-plugin#readme",
+  "bugs": "https://github.com/kargnas/reme-magpie-plugin/issues",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test",
+    "sync-tools": "node scripts/sync-tools.mjs"
+  },
+  "magpie": {
+    "name": "REME",
+    "icon": "https://reme.day/apple-touch-icon.png",
+    "summary": {
+      "en": "Your REME meetings for every agent: search recordings, read summaries and transcripts, and review to-dos. Sign in to REME once in magpie.",
+      "ko": "모든 에이전트에서 REME 회의를 씁니다. 녹음을 검색하고 요약·녹취록을 읽고 할 일을 확인하세요. magpie에서 REME에 한 번 로그인하면 됩니다.",
+      "zh": "让每个 agent 使用你的 REME 会议：搜索录音、阅读摘要和转写稿、查看待办。在 magpie 里登录一次 REME 即可。",
+      "ja": "REME の会議をすべてのエージェントで。録音の検索、要約と文字起こしの閲覧、ToDo の確認ができます。magpie で REME に一度ログインするだけです。",
+      "es": "Tus reuniones de REME en cada agente: busca grabaciones, lee resúmenes y transcripciones y revisa tareas. Inicia sesión en REME una vez en magpie.",
+      "de": "Deine REME-Meetings für jeden Agenten: Aufnahmen durchsuchen, Zusammenfassungen und Transkripte lesen, Aufgaben prüfen. Einmal in magpie bei REME anmelden.",
+      "fr": "Vos réunions REME pour chaque agent : cherchez des enregistrements, lisez résumés et transcriptions, suivez les tâches. Connectez-vous une fois à REME dans magpie."
+    }
+  }
+}

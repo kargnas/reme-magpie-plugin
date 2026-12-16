@@ -1,0 +1,592 @@
+[
+  {
+    "name": "search_recordings",
+    "description": "Search the owner's meeting recordings by meaning and keywords. Returns the most relevant transcript and summary passages with their recording IDs. Use get_recording with an ID to read the whole summary or transcript.",
+    "inputSchema": {
+      "properties": {
+        "query": {
+          "description": "What to look for, in any language.",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Maximum passages to return. Defaults to 10.",
+          "minimum": 1,
+          "maximum": 50,
+          "type": "integer"
+        },
+        "recorded_from": {
+          "description": "Only recordings made at or after this ISO 8601 date or time.",
+          "type": "string"
+        },
+        "recorded_to": {
+          "description": "Only recordings made at or before this ISO 8601 date or time. A date alone includes that whole day.",
+          "type": "string"
+        },
+        "participant": {
+          "description": "Only recordings with this exact participant name (case-insensitive).",
+          "type": "string"
+        },
+        "category": {
+          "description": "Only recordings in this first-level category.",
+          "type": "string"
+        },
+        "subcategory": {
+          "description": "Only recordings in this second-level category.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "query"
+      ]
+    }
+  },
+  {
+    "name": "list_recordings",
+    "description": "List the owner's meeting recordings, newest first, with title, time, duration, participants, category, and whether a transcript and summary exist. Filter by date, participant, or category. Use get_recording to read one.",
+    "inputSchema": {
+      "properties": {
+        "recorded_from": {
+          "description": "Only recordings made at or after this ISO 8601 date or time.",
+          "type": "string"
+        },
+        "recorded_to": {
+          "description": "Only recordings made at or before this ISO 8601 date or time. A date alone includes that whole day.",
+          "type": "string"
+        },
+        "participant": {
+          "description": "Only recordings with this exact participant name (case-insensitive).",
+          "type": "string"
+        },
+        "category": {
+          "description": "Only recordings in this first-level category.",
+          "type": "string"
+        },
+        "subcategory": {
+          "description": "Only recordings in this second-level category.",
+          "type": "string"
+        },
+        "updated_since": {
+          "description": "Only recordings changed at or after this ISO 8601 time.",
+          "type": "string"
+        },
+        "page": {
+          "description": "Page number. Defaults to 1.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "per_page": {
+          "description": "Recordings per page. Defaults to 20.",
+          "minimum": 1,
+          "maximum": 100,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_recording",
+    "description": "Read one of the owner's recordings: title, time, participants, category, and its current summary in Markdown. Set include_transcript to also get the full timestamped transcript with speaker names, which can be long.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "Recording ID from search_recordings or list_recordings.",
+          "type": "string"
+        },
+        "include_transcript": {
+          "description": "Include the full transcript. Defaults to false.",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id"
+      ]
+    }
+  },
+  {
+    "name": "list_utterances",
+    "description": "List the current transcript of one recording as utterances with their index, speaker ID, and times, plus the speakers with their IDs and names. Use these IDs with update_recording (speakers) or reassign_utterance_speakers. To just read the transcript, use get_recording with include_transcript.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "Recording ID from search_recordings or list_recordings.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id"
+      ]
+    }
+  },
+  {
+    "name": "list_todos",
+    "description": "List the to-dos (action items) REME pulled from the owner's meeting summaries, newest meeting first, with assignee, due date, open or done status, and the recording each came from. Each recording contributes the to-dos of the summary version it shows. To-dos with the same group id are the same task mentioned in several meetings.",
+    "inputSchema": {
+      "properties": {
+        "status": {
+          "description": "Only open or only done to-dos. Omit for both.",
+          "enum": [
+            "open",
+            "done"
+          ],
+          "type": "string"
+        },
+        "recording_id": {
+          "description": "Only the to-dos of this recording ID from list_recordings.",
+          "type": "string"
+        },
+        "updated_since": {
+          "description": "Only to-dos written or marked at or after this ISO 8601 time.",
+          "type": "string"
+        },
+        "page": {
+          "description": "Page number. Defaults to 1.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "per_page": {
+          "description": "To-dos per page. Defaults to 20.",
+          "minimum": 1,
+          "maximum": 100,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_todo",
+    "description": "Read one of the owner's to-dos by its ID from list_todos.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "To-do ID from list_todos.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id"
+      ]
+    }
+  },
+  {
+    "name": "list_projects",
+    "description": "List the owner's active projects, sorted by name, with the IDs of the recordings in each. Read a recording with get_recording.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "list_models",
+    "description": "List the AI models a recording can use for its next summary, the values update_recording accepts as model. is_default marks the owner's account summary model.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "list_prompts",
+    "description": "List the owner's active summary styles (prompts), the values update_recording accepts as prompt_id.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "list_fact_checks",
+    "description": "List the fact-checks the owner keeps on one recording, in audio order. Each has an id, an audio span (start and end in seconds, as in list_utterances), the claim that was checked, a verdict (true, false, misleading, or unverifiable), an explanation, and source URLs. match tells where the claim is in the current transcript: matched with the utterance index and the transcript sentence that says it, pending while REME is still looking, not_found, or failed.",
+    "inputSchema": {
+      "properties": {
+        "recording_id": {
+          "description": "Recording ID from search_recordings or list_recordings.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "recording_id"
+      ]
+    }
+  },
+  {
+    "name": "update_recording",
+    "description": "Edit one of the owner's recordings. Send only the fields to change; a field sent as null is cleared. The whole request is checked first, so an invalid field changes nothing. Changing model or prompt_id does not write a new summary. Adding projects applies their automatic settings, and a project title format makes REME write a new title with a paid AI call billed to the owner's REME account. Returns the recording as in list_recordings. Call it only when the owner asks.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "Recording ID from search_recordings or list_recordings.",
+          "type": "string"
+        },
+        "title": {
+          "description": "New title, up to 255 characters.",
+          "type": "string"
+        },
+        "recorded_at": {
+          "description": "When the recording started, ISO 8601. A value without an offset is read as UTC.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location": {
+          "description": "Up to 255 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "description": "Replaces the whole category pair: a missing secondary clears it. null clears both.",
+          "properties": {
+            "primary": {
+              "description": "First-level category, up to 255 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "secondary": {
+              "description": "Second-level category, up to 255 characters. Needs primary.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "participants": {
+          "description": "Replaces the whole participant list. Each name up to 100 characters.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "speakers": {
+          "description": "Speaker ID from list_utterances to new name, for example {\"speaker_1\": \"Alice Kim\"}. An empty string or null puts back the original label. A named speaker joins participants.",
+          "type": "object"
+        },
+        "model": {
+          "description": "Model id from list_models for the next summary. null follows the recording's default model.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt_id": {
+          "description": "Prompt id from list_prompts for the next summary. null uses the default prompt.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "projects": {
+          "description": "Project IDs from list_projects. Replaces the recording's whole set of active projects.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id"
+      ]
+    }
+  },
+  {
+    "name": "reassign_utterance_speakers",
+    "description": "Move chosen utterances of one recording to the speaker with the given name, as when the owner changes the speaker of single lines in REME. Other utterances of the old speaker stay. If a speaker already has the name (case ignored), the utterances join that speaker; otherwise a new speaker is created. The name is added to participants. To rename a whole speaker, use update_recording with speakers instead. Returns the utterance list after the change. Call it only when the owner asks.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "Recording ID from search_recordings or list_recordings.",
+          "type": "string"
+        },
+        "transcript_id": {
+          "description": "transcript_id from list_utterances.",
+          "type": "integer"
+        },
+        "utterances": {
+          "description": "The utterances to move.",
+          "items": {
+            "properties": {
+              "index": {
+                "description": "index from list_utterances.",
+                "type": "integer"
+              },
+              "speaker_id": {
+                "description": "The utterance's current speaker_id from list_utterances.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object",
+            "required": [
+              "index",
+              "speaker_id"
+            ]
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "The person who said them, up to 255 characters.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "transcript_id",
+        "utterances",
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "add_to_project",
+    "description": "Add one of the owner's recordings to one of their projects. Adding applies the project's automatic settings: an automatic category replaces the recording's category, and a title format makes REME write a new title in the background with a paid AI call billed to the owner's REME account. Nothing happens when the recording is already in the project. Call it only when the owner asks.",
+    "inputSchema": {
+      "properties": {
+        "project_id": {
+          "description": "Project ID from list_projects.",
+          "type": "string"
+        },
+        "recording_id": {
+          "description": "Recording ID from search_recordings or list_recordings.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "project_id",
+        "recording_id"
+      ]
+    }
+  },
+  {
+    "name": "remove_from_project",
+    "description": "Remove one of the owner's recordings from one of their projects. The recording itself and its category stay as they are. Call it only when the owner asks.",
+    "inputSchema": {
+      "properties": {
+        "project_id": {
+          "description": "Project ID from list_projects.",
+          "type": "string"
+        },
+        "recording_id": {
+          "description": "Recording ID from list_projects, search_recordings, or list_recordings.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "project_id",
+        "recording_id"
+      ]
+    }
+  },
+  {
+    "name": "update_todo",
+    "description": "Mark one of the owner's to-dos done or open again. The mark applies to the whole task: every to-do with the same group id in other meetings changes too. Call it only when the owner asks.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "To-do ID from list_todos.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "status": {
+          "description": "done to mark it done, open to mark it not done.",
+          "enum": [
+            "open",
+            "done"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "status"
+      ]
+    }
+  },
+  {
+    "name": "create_fact_check",
+    "description": "Add a fact-check to one recording: the claim someone said, the audio span where it was said (start and end in seconds, as in list_utterances; at most 120 seconds long), a verdict, an explanation, and source URLs. After saving, REME finds the claim in the current transcript with one paid AI call billed to the owner, and finds it again whenever the transcript changes. Call it only when the owner asks.",
+    "inputSchema": {
+      "properties": {
+        "recording_id": {
+          "description": "Recording ID from search_recordings or list_recordings.",
+          "type": "string"
+        },
+        "start": {
+          "description": "Start of the audio span in seconds.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "end": {
+          "description": "End of the audio span in seconds, after start and at most 120 seconds later.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "claim": {
+          "description": "What was said that you checked, close to the spoken words.",
+          "type": "string"
+        },
+        "verdict": {
+          "description": "true, false, misleading, or unverifiable.",
+          "enum": [
+            "true",
+            "false",
+            "misleading",
+            "unverifiable"
+          ],
+          "type": "string"
+        },
+        "explanation": {
+          "description": "Why the claim is true, false, misleading, or unverifiable. Markdown is allowed.",
+          "type": "string"
+        },
+        "sources": {
+          "description": "Source URLs (http or https).",
+          "maxItems": 10,
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "recording_id",
+        "start",
+        "end",
+        "claim",
+        "verdict"
+      ]
+    }
+  },
+  {
+    "name": "update_fact_check",
+    "description": "Change a fact-check from list_fact_checks. Send only the fields to change; they replace the saved values. Changing the claim or the span makes REME find the claim in the current transcript again with one paid AI call billed to the owner. Call it only when the owner asks.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "Fact-check ID from list_fact_checks.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "start": {
+          "description": "Start of the audio span in seconds.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "end": {
+          "description": "End of the audio span in seconds, after start and at most 120 seconds later.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "claim": {
+          "description": "What was said that you checked, close to the spoken words.",
+          "type": "string"
+        },
+        "verdict": {
+          "description": "true, false, misleading, or unverifiable.",
+          "enum": [
+            "true",
+            "false",
+            "misleading",
+            "unverifiable"
+          ],
+          "type": "string"
+        },
+        "explanation": {
+          "description": "Why the claim is true, false, misleading, or unverifiable. Markdown is allowed.",
+          "type": "string"
+        },
+        "sources": {
+          "description": "Source URLs (http or https).",
+          "maxItems": 10,
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id"
+      ]
+    }
+  },
+  {
+    "name": "delete_fact_check",
+    "description": "Delete a fact-check from list_fact_checks. This cannot be undone. Call it only when the owner asks.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "Fact-check ID from list_fact_checks.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id"
+      ]
+    }
+  },
+  {
+    "name": "regenerate_summary",
+    "description": "Write a new summary version of one recording with its saved summary settings. This starts a paid AI job billed to the owner's REME account and runs in the background. The new version becomes the current summary, and REME updates the recording's AI-written title and keywords from it unless the owner locked them. A separate step rewrites the one-line summary from the transcript unless the owner locked it, and keeps the previous one-line summary when that step fails or the transcript is too long for it. Earlier versions stay in REME and can be restored there. Call it only when the owner asks, then read the result later with get_recording.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "Recording ID from search_recordings or list_recordings.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id"
+      ]
+    }
+  },
+  {
+    "name": "retranscribe",
+    "description": "Transcribe one recording's audio again with the owner's transcription model. This starts a paid AI job billed to the owner's REME account and runs in the background. The new transcript becomes the current one, and REME then analyzes it and normally writes a new summary; those steps are billed too. Call it only when the owner asks.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "Recording ID from search_recordings or list_recordings.",
+          "type": "string"
+        },
+        "speaker_count": {
+          "description": "Number of speakers, only when the owner states it. Omit it for automatic detection.",
+          "minimum": 1,
+          "maximum": 10,
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id"
+      ]
+    }
+  }
+]
