@@ -20,7 +20,7 @@ export function baseUrl(value) {
 }
 
 async function json(url, init, what) {
-  const response = await fetch(url, init)
+  const response = await fetch(url, { ...init, redirect: "error" })
   // Token responses can hold secrets, so their bodies never reach an error message.
   if (!response.ok) throw Object.assign(new Error(`${what} failed (${response.status}).`), { status: response.status })
   return response.json()
@@ -28,9 +28,12 @@ async function json(url, init, what) {
 
 export async function metadata(base) {
   const m = await json(`${base}/.well-known/oauth-authorization-server`, {}, "Reading REME's sign-in settings")
-  for (const endpoint of [m.authorization_endpoint, m.token_endpoint, m.registration_endpoint]) {
-    if (!endpoint || new URL(endpoint).origin !== base) throw new Error("REME named a sign-in address on another host.")
-  }
+  if (m.issuer !== base) throw new Error("The REME issuer does not match the configured server.")
+  if (
+    m.authorization_endpoint !== `${base}/oauth/authorize` ||
+    m.token_endpoint !== `${base}/oauth/token` ||
+    m.registration_endpoint !== `${base}/oauth/register`
+  ) throw new Error("The REME sign-in addresses do not match the configured server.")
   if (!m.code_challenge_methods_supported?.includes("S256")) throw new Error("REME does not offer PKCE S256.")
   return m
 }
@@ -89,7 +92,7 @@ export async function authorize(base, dir, { signal, timeout = SIGN_IN_TIMEOUT }
     const error = url.searchParams.get("error")
     if (!code && !error) return res.writeHead(400).end("The sign-in answer has no code.")
     settle(code ? { code } : { error: "REME sign-in was declined." })
-    res.end(code ? "Signed in to REME. Return to magpie." : "REME sign-in was declined. Return to magpie.")
+    res.end(code ? "Return to magpie or your terminal to check the sign-in result." : "REME sign-in was declined.")
   })
   let port
   try {
@@ -143,6 +146,7 @@ export async function authorize(base, dir, { signal, timeout = SIGN_IN_TIMEOUT }
       instructions: "Sign in to REME in your browser and choose what magpie's agents may do. The browser must run on this computer.",
       method: "auto",
       async callback(_code, opts) {
+        server.ref()
         const aborted = opts?.signal ?? signal
         aborted?.addEventListener("abort", () => settle({ error: "REME sign-in was cancelled." }), { once: true })
         try {

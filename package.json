@@ -1,6 +1,6 @@
 {
   "name": "@kargnas/tools-reme",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "REME meeting recordings, summaries, transcripts and to-dos as tools for every agent in magpie",
   "type": "module",
   "main": "./index.mjs",
